@@ -1,0 +1,38 @@
+# 비밀값·인증
+.env*
+.vercel/
+
+# 실제 개인정보와 대응표는 절대 저장소에 넣지 않는다
+개인정보/
+마스킹본/
+대응표/
+*.map.json
+*.대응표.json
+
+# 실제 문서 파일 (시험은 tests/가짜데이터/ 만 사용)
+*.hwp
+*.hwpx
+*.pdf
+*.xlsx
+*.xls
+*.docx
+*.odt
+*.csv
+!tests/가짜데이터/**
+
+node_modules/
+dist/
+.DS_Store
+
+# 시험 중 생기는 결과물
+tests/spike/out/
+
+# 복원키
+*.복원키.json
+!manual/*.pdf
+!manual/web/*.pdf
+.vercel
+
+# 시연 영상: 음성 캐시(타입캐스트 크레딧 아끼려고 보관, 저장소에는 안 넣음)·화면 사진
+video/소리/
+video/frames/

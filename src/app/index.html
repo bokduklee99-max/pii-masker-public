@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src 'none'; worker-src blob:; base-uri 'none'; form-action 'none'">
+<title>개인정보 마스킹</title>
+<style>/*STYLE*/</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap top-row">
+    <h1><button class="home-link" id="home-link">개인정보 마스킹</button><span class="sub">AI에 넘기기 전에 이 컴퓨터 안에서 이름표로 바꿉니다</span></h1>
+    <button class="tour-btn" id="tour-btn" title="처음 안내를 다시 봅니다">사용 안내</button>
+    <p class="safe" id="safe-note">인터넷 없이 동작 · 파일과 명단은 이 컴퓨터 밖으로 나가지 않아요</p>
+  </div>
+</header>
+<nav class="steps" id="steps" aria-label="진행 단계"><div class="wrap" id="steps-in"></div></nav>
+
+<main class="wrap">
+  <!-- 작업대: 이번 작업의 문서, 학생 명단, 지난 작업 -->
+  <section id="view-home">
+    <div id="board" hidden></div>
+    <div class="home">
+      <div class="col-main">
+        <section class="block">
+          <div class="block-head">
+            <h2 class="t-display">이번 작업</h2>
+            <button class="ghost small" id="btn-new-work" hidden>새 작업</button>
+            <p class="t-meta num" id="work-sum">문서를 여러 개 한꺼번에 넣으면 같은 학생은 모든 문서에서 같은 이름표가 돼요</p>
+          </div>
+          <div id="folder-entry"></div>
+          <div class="list" id="doc-list"></div>
+          <label class="drop" id="drop">
+            <input type="file" id="file" multiple accept=".hwp,.hwpx,.xlsx,.csv,.docx,.odt,.pdf,.md,.txt">
+            <strong id="drop-title">마스킹할 문서를 끌어다 놓거나 눌러서 고르세요</strong>
+            <span id="drop-formats">한글(hwp·hwpx) · 엑셀(xlsx·csv) · 워드(docx) · ODT · PDF · 글(md·txt)</span>
+          </label>
+          <div id="work-key"></div>
+        </section>
+      </div>
+      <aside class="col-side">
+        <section class="block">
+          <div class="block-head"><h2 class="t-section">학생 명단</h2><p class="t-meta">이름을 더 정확히 찾는 데만 써요 · 저장하지 않아요</p></div>
+          <div id="roster-card"></div>
+        </section>
+        <section class="block">
+          <div class="block-head"><h2 class="t-section">지난 작업</h2><p class="t-meta">복원키로 AI 결과를 실제 이름으로 되돌려요</p></div>
+          <div class="list" id="history-list"></div>
+          <label class="drop small" id="key-drop">
+            <input type="file" id="key-file" accept=".json">
+            <span>복원키 파일(.복원키.json)을 끌어다 놓거나 눌러서 열기</span>
+          </label>
+          <div class="backup">
+            <button class="link" id="btn-backup">작업 기록 백업 파일로 저장</button>
+            <label class="link">백업 불러오기<input type="file" id="backup-file" accept=".json" hidden></label>
+          </div>
+          <p class="hint" id="history-note"></p>
+        </section>
+      </aside>
+    </div>
+  </section>
+
+  <!-- 문서 화면: 검수 · 바뀐 뒤 확인 · 마지막 검문 -->
+  <section id="view-doc" hidden>
+    <div class="view-head">
+      <button class="ghost small" id="back-doc">← 작업대</button>
+      <div class="view-title" id="doc-title"></div>
+      <div class="toggle" role="group" aria-label="보기">
+        <button id="mode-orig" aria-pressed="true">원래</button>
+        <button id="mode-masked" aria-pressed="false">바뀐 뒤</button>
+      </div>
+    </div>
+    <div class="notes" id="doc-notes"></div>
+    <div class="split">
+      <div class="docbox" id="docbox">
+        <div class="legend" id="legend"></div>
+        <div class="doc" id="doc"></div>
+        <div class="addbar" id="addbar" hidden>
+          <span>고른 글 <b id="sel-text"></b></span>
+          <select id="sel-cat">
+            <option value="학생">학생 이름</option><option value="교사">교사 이름</option><option value="이름">다른 사람 이름</option>
+            <option value="전화">전화번호</option><option value="주소">주소</option><option value="학번">학번</option>
+            <option value="장소|quasi">장소·학교 이름 (준식별자)</option><option value="민감|sens">민감정보</option><option value="기타">기타</option>
+          </select>
+          <button class="primary small" id="btn-add">항목으로 더하기</button>
+        </div>
+      </div>
+      <aside class="panel" id="panel">
+        <div class="panel-head" id="items-sum"></div>
+        <div class="panel-body" id="items"></div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- 되돌리기: 복원키 → AI 결과 → 되돌린 파일 -->
+  <section id="view-restore" hidden>
+    <div class="view-head">
+      <button class="ghost small" id="back-restore">← 작업대</button>
+      <div class="view-title"><b>AI 결과 되돌리기</b><span class="t-meta">되돌린 파일은 AI에 다시 올리지 마세요</span></div>
+    </div>
+    <div class="stack">
+      <div id="r-key"></div>
+      <div id="r-ai"></div>
+      <div id="r-out"></div>
+    </div>
+  </section>
+</main>
+
+<div class="bar" id="bar" hidden>
+  <div class="wrap bar-row">
+    <div class="bar-prog">
+      <span id="bar-text"></span>
+      <span class="read" title="문서를 넘겨 본 만큼 차요"><i id="read-fill"></i></span>
+      <span id="read-text"></span>
+      <button class="link" id="go-unread">안 본 곳으로</button>
+    </div>
+    <div class="bar-cta" id="bar-cta"></div>
+  </div>
+</div>
+<div class="toast" id="toast" role="status" hidden></div>
+<div class="busy" id="busy" hidden><div><span class="spin"></span><span id="busy-text">처리 중…</span></div></div>
+<script>/*WASM*/</script>
+<script type="module">/*SCRIPT*/</script>
+</body>
+</html>

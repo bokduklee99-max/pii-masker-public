@@ -1,0 +1,359 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>개인정보 마스킹 웹판(csv) 사용 설명서</title>
+<style>
+  /* 프로그램과 같은 글꼴·색: 학교 안심폰트(KERIS, SIL Open Font License 1.1), 교육저작권지원센터 남색, KRDS 회색 */
+  @font-face { font-family: "학교안심 바른돋움"; font-weight: 400; src: url(../fonts/HakgyoansimBareondotumR.woff2) format("woff2"); }
+  @font-face { font-family: "학교안심 바른돋움"; font-weight: 700; src: url(../fonts/HakgyoansimBareondotumB.woff2) format("woff2"); }
+  @font-face { font-family: "학교안심 곧은제목"; font-weight: 700; src: url(../fonts/HakgyoansimGodeunjemokB.woff2) format("woff2"); }
+  :root {
+    --f-ui: "학교안심 바른돋움", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif; --f-head: "학교안심 곧은제목", var(--f-ui);
+    --bg: #f6f7fd; --paper: #fff; --ink: #1e2124; --ink-2: #58616a; --line: #e6e8ea; --line-2: #cdd1d5;
+    --accent: #163880; --accent-soft: #eef1fb; --warn: #8a5c00; --warn-bg: #fff3db;
+    --id-b: #d3ebfd; --id-l: #0b78cb; --qu-b: #fff3db; --qu-l: #c78500; --se-b: #fdefec; --se-l: #de3412;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 400 15px/1.75 var(--f-ui); word-break: keep-all; overflow-wrap: break-word; }
+  .wrap { max-width: 900px; margin: 0 auto; padding: 24px 16px 80px; }
+  .page { background: var(--paper); border: 1px solid var(--line); border-radius: 12px; padding: 40px 48px; margin-bottom: 20px; }
+
+  .cover { padding: 72px 48px 56px; }
+  .cover .kicker { font: 700 13px/20px var(--f-ui); color: var(--accent); }
+  .cover h1 { font: 700 40px/1.25 var(--f-head); margin: 14px 0 10px; letter-spacing: -0.01em; }
+  .cover p.sub { font-size: 18px; color: var(--ink-2); margin: 0 0 36px; }
+  .cover dl { display: grid; grid-template-columns: 110px 1fr; gap: 6px 12px; margin: 0; font-size: 14px; border-top: 1px solid var(--line); padding-top: 18px; }
+  .cover dt { color: var(--ink-2); } .cover dd { margin: 0; }
+  .flow { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 34px; }
+  .flow div { border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; font-size: 14px; }
+  .flow b { display: block; font-family: var(--f-head); color: var(--accent); margin-bottom: 2px; }
+
+  .toc ol { list-style: none; margin: 0; padding: 0; columns: 2; column-gap: 36px; }
+  .toc li { break-inside: avoid; padding: 5px 0; border-bottom: 1px dotted var(--line-2); font-size: 14.5px; }
+  .toc li a { color: inherit; text-decoration: none; display: flex; gap: 8px; }
+  .toc li a span.n { color: var(--accent); font-weight: 700; min-width: 26px; }
+
+  h2 { font: 700 26px/1.3 var(--f-head); margin: 0 0 14px; padding-bottom: 10px; border-bottom: 2px solid var(--ink); }
+  h2 .n { color: var(--accent); margin-right: 8px; }
+  h3 { font: 700 18px/1.4 var(--f-head); margin: 28px 0 8px; }
+  p { margin: 8px 0; } ul, ol { margin: 8px 0; padding-left: 22px; } li { margin: 3px 0; }
+  b, strong { font-weight: 700; }
+
+  figure { margin: 16px 0; break-inside: avoid; }
+  figure.shot img { width: 100%; border: 1px solid var(--line-2); border-radius: 8px; display: block; }
+  figure.part img { max-width: 100%; border: 1px solid var(--line-2); border-radius: 8px; display: block; }
+  figcaption { font-size: 13px; color: var(--ink-2); margin-top: 6px; }
+  .side { display: grid; grid-template-columns: auto 1fr; gap: 22px; align-items: start; break-inside: avoid; }
+  .side figure { margin: 4px 0; }
+
+  .steps { counter-reset: s; list-style: none; padding: 0; margin: 12px 0; }
+  .steps li { counter-increment: s; position: relative; padding: 10px 14px 10px 52px; border: 1px solid var(--line); border-radius: 10px; margin: 8px 0; break-inside: avoid; }
+  .steps li::before { content: counter(s); position: absolute; left: 14px; top: 11px; width: 26px; height: 26px; border-radius: 50%; background: var(--accent); color: #fff; font-weight: 700; text-align: center; line-height: 26px; font-size: 14px; }
+  .steps li b:first-child { display: block; }
+  .legend { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 24px; font-size: 14px; padding: 0; list-style: none; }
+  .legend.one { grid-template-columns: 1fr; }
+  .legend li { display: flex; gap: 8px; margin: 2px 0; }
+  .legend .dot { flex: none; width: 22px; height: 22px; border-radius: 50%; background: #de3412; color: #fff; font-weight: 700; font-size: 12.5px; text-align: center; line-height: 22px; margin-top: 2px; }
+
+  .note, .warn, .tip { border-radius: 10px; padding: 11px 16px; margin: 14px 0; font-size: 14px; break-inside: avoid; }
+  .tip { background: var(--accent-soft); } .note { background: #f4f5f6; } .warn { background: var(--warn-bg); color: var(--warn); }
+  .note > b:first-child, .tip > b:first-child, .warn > b:first-child { margin-right: 6px; }
+  table { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 14px; break-inside: avoid; }
+  th, td { border: 1px solid var(--line-2); padding: 7px 10px; text-align: left; vertical-align: top; }
+  th { background: #f4f5f6; font-weight: 700; white-space: nowrap; }
+  code { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: .9em; background: #f4f5f6; border: 1px solid var(--line-2); border-radius: 5px; padding: 0 5px; white-space: nowrap; }
+  .quote { border-left: 3px solid var(--accent); background: #f8f9fb; padding: 10px 16px; margin: 12px 0; font-size: 14px; break-inside: avoid; }
+  .m { border-radius: 3px; padding: 0 2px; background: var(--b); text-decoration: underline; text-decoration-color: var(--c); text-decoration-thickness: 2px; text-underline-offset: 4px; text-decoration-skip-ink: none; white-space: nowrap; }
+  .m.id { --b: var(--id-b); --c: var(--id-l); } .m.qu { --b: var(--qu-b); --c: var(--qu-l); text-decoration-style: dashed; } .m.se { --b: var(--se-b); --c: var(--se-l); text-decoration-style: double; text-decoration-thickness: 3px; }
+  details { border: 1px solid var(--line); border-radius: 10px; padding: 2px 14px; margin: 8px 0; break-inside: avoid; }
+  summary { cursor: pointer; font-weight: 700; padding: 8px 0; }
+  details p { margin: 2px 0 10px; }
+  .foot { text-align: center; color: var(--ink-2); font-size: 12.5px; margin-top: 24px; }
+
+  @media (max-width: 700px) { .page { padding: 24px 20px; } .flow, .legend, .side { grid-template-columns: 1fr; } .toc ol { columns: 1; } }
+  @page { size: A4; margin: 15mm 14mm 16mm; }
+  @media print {
+    body { background: #fff; font-size: 10.5pt; }
+    .wrap { max-width: none; padding: 0; }
+    .page { border: 0; border-radius: 0; padding: 0; margin: 0; break-after: page; }
+    .cover { padding: 40mm 0 0; } .page:last-child { break-after: auto; }
+    h2 { font-size: 19pt; break-after: avoid; } h3 { break-after: avoid; }
+    details { border: 0; padding: 0; } details summary { padding: 6px 0 0; list-style: none; } details summary::-webkit-details-marker { display: none; }
+    .toc a { color: inherit; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<section class="page cover">
+  <div class="kicker">선생님용 사용 설명서 · 웹판(csv 전용)</div>
+  <h1>개인정보 마스킹 웹판</h1>
+  <p class="sub">궁궐 사람들 '응답 CSV'를 AI에 올리기 전에, 학생 이름·번호·연락처를 이름표로 바꿉니다.</p>
+  <dl>
+    <dt>주소</dt><dd><code>https://pii-masker-five.vercel.app</code> (크롬으로 열기, 설치 없음)</dd>
+    <dt>받는 파일</dt><dd>csv 파일만 (엑셀 xlsx·한글 hwp는 받지 않습니다)</dd>
+    <dt>인터넷</dt><dd>페이지를 여는 데만 씁니다. 연 뒤에는 파일·명단을 밖으로 보낼 수 없게 막혀 있습니다</dd>
+    <dt>이럴 때</dt><dd>담임 화면에서 내려받은 응답 CSV로 AI에게 생기부 근거 정리를 부탁하기 전</dd>
+    <dt>설명서 날짜</dt><dd>2026년 12월 3일</dd>
+  </dl>
+  <div class="flow">
+    <div><b>① 바꾸기</b>CSV를 넣고, 찾은 개인정보를 확인해 이름표로 바꿉니다.</div>
+    <div><b>② AI에 보내기</b>마스킹본과 부탁 문장만 AI에 올립니다. 복원키는 내 컴퓨터에 둡니다.</div>
+    <div><b>③ 되돌리기</b>AI가 돌려준 답을 복원키로 실제 이름으로 되돌립니다.</div>
+  </div>
+</section>
+
+<section class="page toc">
+  <h2>차례</h2>
+  <ol>
+    <li><a href="#c1"><span class="n">1</span>이 도구는 무엇인가요</a></li>
+    <li><a href="#c2"><span class="n">2</span>CSV 파일 준비하기</a></li>
+    <li><a href="#c3"><span class="n">3</span>학생 명단 넣기</a></li>
+    <li><a href="#c4"><span class="n">4</span>CSV 넣고 검수하기</a></li>
+    <li><a href="#c5"><span class="n">5</span>바꾸고 마지막 검문하기</a></li>
+    <li><a href="#c6"><span class="n">6</span>복원키 만들기</a></li>
+    <li><a href="#c7"><span class="n">7</span>AI에 보내기</a></li>
+    <li><a href="#c8"><span class="n">8</span>AI 답 되돌리기</a></li>
+    <li><a href="#cA"><span class="n">A</span>찾지 못하는 것과 꼭 지킬 것</a></li>
+    <li><a href="#cB"><span class="n">B</span>자주 묻는 질문</a></li>
+  </ol>
+</section>
+
+<section class="page" id="c1">
+  <h2><span class="n">1</span>이 도구는 무엇인가요</h2>
+  <p>학생 이름·번호·연락처 같은 개인정보를 <code>[학생_K3Q]</code> 같은 <b>이름표</b>로 바꿔 주는 웹 페이지입니다. 바꾼 파일(마스킹본)만 AI에 올리고, AI가 돌려준 답은 <b>복원키</b>로 실제 이름으로 되돌립니다.</p>
+  <table>
+    <tr><th>무엇</th><th>어디로 가나요</th></tr>
+    <tr><td>마스킹본 (이름표로 바꾼 CSV)</td><td>선생님이 AI에 올립니다</td></tr>
+    <tr><td>원본 CSV, 학생 명단</td><td>브라우저 밖으로 나가지 않습니다. 저장하지도 않아 창을 닫으면 사라집니다</td></tr>
+    <tr><td>복원키 (이름표 ↔ 실제 이름)</td><td>비밀번호로 잠가 내 컴퓨터에 내려받습니다. <b>AI에 올리지 않습니다</b></td></tr>
+  </table>
+  <div class="tip"><b>왜 안전한가요</b>모든 일은 선생님 컴퓨터의 브라우저 안에서 일어납니다. 페이지에 "인터넷으로 아무것도 보내지 말 것"이라는 보안 설정(CSP)이 들어 있어서, 페이지가 파일이나 명단을 서버로 보내려 해도 브라우저가 막습니다. 개인정보를 찾을 때도 AI를 쓰지 않고 규칙(번호 모양, 명단, '이름' 열, 호칭)으로 찾습니다.</div>
+  <figure class="shot"><img src="img/home-empty.png" alt="웹판 첫 화면"><figcaption>그림 1-1. 처음 연 화면 (번호는 아래 설명과 같습니다)</figcaption></figure>
+  <ul class="legend">
+    <li><span class="dot">1</span><span><b>진행 단계</b> — 문서 넣기 › 검수 › 검문·확인 › 내려받기 › 복원키</span></li>
+    <li><span class="dot">2</span><span><b>이번 작업</b> — CSV를 넣는 곳</span></li>
+    <li><span class="dot">3</span><span><b>학생 명단</b> — 넣으면 이름을 더 잘 찾습니다(넣지 않아도 됨)</span></li>
+    <li><span class="dot">4</span><span><b>지난 작업</b> — 복원키로 AI 답을 되돌리는 곳</span></li>
+  </ul>
+  <div class="note"><b>남는 것 하나</b>복원키를 만들면 <b>비밀번호로 잠긴</b> 복원키가 이 브라우저의 "지난 작업"에 남습니다. 원본·명단·실제 이름은 남기지 않습니다. 여럿이 쓰는 컴퓨터라면 다 쓴 뒤 지난 작업 카드의 [지우기]를 두 번 누르세요.</div>
+</section>
+
+<section class="page" id="c2">
+  <h2><span class="n">2</span>CSV 파일 준비하기</h2>
+  <p>궁궐 사람들 담임 화면에서 내려받은 <b>응답 CSV</b>는 손대지 않고 그대로 넣으면 됩니다. 엑셀로 열어 고쳤다면 저장할 때 형식만 주의하세요.</p>
+  <h3>엑셀에서 고친 뒤 저장할 때</h3>
+  <ol class="steps">
+    <li><b>다른 이름으로 저장</b>엑셀에서 [파일] → [다른 이름으로 저장]을 고릅니다.</li>
+    <li><b>형식은 CSV UTF-8</b>파일 형식에서 "CSV UTF-8(쉼표로 분리)(*.csv)"를 고릅니다. 그냥 "CSV(쉼표로 분리)"로 저장한 파일(메모장에서 한글이 깨져 보이는 CP949 파일)도 읽을 수 있지만, UTF-8을 권합니다.</li>
+    <li><b>안내 창에는 [예]</b>"일부 기능이 손실될 수 있습니다"가 나오면 [예]를 누릅니다. 시트가 여러 개면 지금 보이는 시트 하나만 저장됩니다.</li>
+  </ol>
+  <table>
+    <tr><th>파일</th><th>웹판에서</th></tr>
+    <tr><td>csv (UTF-8 · 한글 CP949 모두)</td><td>받습니다</td></tr>
+    <tr><td>엑셀 xlsx · xls</td><td>받지 않습니다. 위 방법으로 CSV UTF-8로 저장해 넣습니다</td></tr>
+    <tr><td>한글 hwp·hwpx, 워드, PDF</td><td>받지 않습니다. 파일 하나짜리 프로그램(<code>개인정보-마스킹.html</code>)을 씁니다</td></tr>
+  </table>
+  <p>csv가 아닌 파일을 넣으면 문서 카드에 "읽지 못함"과 안내 문구가 나옵니다. [빼기]를 눌러 지우고 CSV로 다시 넣으세요.</p>
+  <figure class="part"><img src="img/reject-xlsx.png" alt="xlsx 파일을 거절한 모습"><figcaption>그림 2-1. 엑셀 파일(xlsx)을 넣었을 때</figcaption></figure>
+  <div class="warn"><b>먼저 열을 줄이면 더 안전해요</b>AI에게 필요 없는 열(출석·종례 시각, 사진 여부 등)은 엑셀에서 지우고 저장하면 AI에 넘어가는 정보가 줄어듭니다. 지울지 말지는 선생님이 정합니다.</div>
+</section>
+
+<section class="page" id="c3">
+  <h2><span class="n">3</span>학생 명단 넣기</h2>
+  <p>응답 CSV에는 '이름' 열이 있어서, 명단이 없어도 그 열의 학생 이름을 글 속에서 찾습니다. 다른 반 친구처럼 '이름' 열에 없는 학생이 글에 나올 수 있다면 학년·반 명단을 넣어 주세요.</p>
+  <div class="side">
+    <figure class="part"><img src="img/roster-file.png" alt="명렬표 파일로 명단 넣기" style="width:290px"><figcaption>그림 3-1. 명렬표 파일로 넣은 모습</figcaption></figure>
+    <div>
+      <h3 style="margin-top:4px">두 가지 방법</h3>
+      <ul>
+        <li><b>직접 적기</b> — [넣기]를 누르고 한 줄에 한 명씩 적은 뒤 [적용].</li>
+        <li><b>명렬표 파일로 넣기 (xlsx·csv)</b> — 학교에서 쓰는 명렬표 파일을 고릅니다.</li>
+      </ul>
+      <ul class="legend one">
+        <li><span class="dot">1</span><span>몇 명을 어느 열에서 찾았는지 알려 줍니다</span></li>
+        <li><span class="dot">2</span><span>찾은 이름이 칸에 들어갑니다. 틀린 줄은 고치거나 지웁니다</span></li>
+        <li><span class="dot">3</span><span>확인한 뒤 [적용]을 눌러야 명단이 쓰입니다</span></li>
+      </ul>
+    </div>
+  </div>
+  <ul>
+    <li>명렬표에서는 <b>'이름'·'성명' 열만</b> 가져옵니다. 학번·연락처 같은 다른 열은 쓰지 않습니다. 맨 위 제목 줄이 있거나 시트가 여러 개여도 됩니다.</li>
+    <li>옛 엑셀 파일(<code>.xls</code>)은 읽지 못합니다. 엑셀에서 xlsx나 CSV UTF-8로 다시 저장해 넣으세요.</li>
+    <li>이미 명단이 있으면 새로 찾은 이름과 합칩니다(겹친 이름은 한 번만).</li>
+  </ul>
+  <div class="tip"><b>명단은 저장되지 않아요</b>이 화면 안에서만 쓰고, 창을 닫으면 사라집니다. CSV를 넣은 뒤 명단을 고치면 다시 찾되, 선생님이 이미 정한 처리는 그대로 둡니다.</div>
+</section>
+
+<section class="page" id="c4">
+  <h2><span class="n">4</span>CSV 넣고 검수하기</h2>
+  <p>"이번 작업" 칸에 CSV를 끌어다 놓거나 눌러서 고릅니다. 문서 카드가 생기면 [열기]를 누릅니다.</p>
+  <figure class="shot"><img src="img/home-doc.png" alt="CSV를 넣은 작업대"><figcaption>그림 4-1. 응답 CSV를 넣은 모습</figcaption></figure>
+  <ul class="legend">
+    <li><span class="dot">1</span><span>문서 카드: 파일 이름, 찾은 항목 수, 확인한 수</span></li>
+    <li><span class="dot">2</span><span>상태: 검수 중 · 검문 전 · 검문 막힘 · 검문 통과 · 내려받음</span></li>
+    <li><span class="dot">3</span><span>[열기]로 검수 화면에 들어갑니다</span></li>
+  </ul>
+  <h3>세 가지 표시</h3>
+  <table>
+    <tr><th>표시</th><th>종류</th><th>응답 CSV에서의 예</th><th>기본 처리</th></tr>
+    <tr><td><span class="m id">파랑 실선</span></td><td>식별자</td><td>이름, 번호, 전화번호, 글 속에서 부른 이름</td><td>이름표로</td></tr>
+    <tr><td><span class="m qu">노랑 점선</span></td><td>준식별자</td><td>가족 가게, 동네 이름처럼 합치면 누구인지 알 수 있는 말</td><td>일반 말로</td></tr>
+    <tr><td><span class="m se">빨강 두 줄</span></td><td>민감정보</td><td>"엄마가 병원에 입원해서…" 같은 건강·가정사 문장</td><td>문장째 이름표로</td></tr>
+  </table>
+</section>
+
+<section class="page" id="c4a">
+  <h3 style="margin-top:0">검수 화면</h3>
+  <p>왼쪽은 CSV 표, 오른쪽은 찾은 <b>개인정보 항목</b>입니다. 항목마다 확인 표시를 해야 다음 단계로 갈 수 있습니다.</p>
+  <figure class="shot"><img src="img/doc-review.png" alt="검수 화면"><figcaption>그림 4-2. 검수 화면: 왼쪽은 CSV 표, 오른쪽은 찾은 개인정보 항목</figcaption></figure>
+  <ul class="legend">
+    <li><span class="dot">1</span><span>진행 단계: 이 문서 기준 (검수 1/14)</span></li>
+    <li><span class="dot">2</span><span>[원래 | 바뀐 뒤] 보기 바꾸기</span></li>
+    <li><span class="dot">3</span><span>표에서 찾은 곳 (색과 밑줄)</span></li>
+    <li><span class="dot">4</span><span>항목 카드: 확인 표시, 값, 종류·나온 곳 수·바뀔 말</span></li>
+    <li><span class="dot">5</span><span>처리 방법 고르기</span></li>
+    <li><span class="dot">6</span><span>[모두 확인]: 그 종류를 한 번에 확인</span></li>
+    <li><span class="dot">7</span><span>확인한 수와 표 읽음 막대</span></li>
+    <li><span class="dot">8</span><span>다음 단추: 지금 할 일 하나만 나옵니다</span></li>
+  </ul>
+  <div class="note"><b>표가 넓어요</b>응답 CSV는 열이 20개가 넘습니다. 표 안에서 옆으로 넘겨(트랙패드 좌우 밀기, 또는 Shift+마우스 휠) 오른쪽 열의 일기·소감까지 읽어 주세요.</div>
+</section>
+
+<section class="page" id="c4b">
+  <h3 style="margin-top:0">처리 방법</h3>
+  <ul>
+    <li><b>이름표로</b> — <code>[학생_K3Q]</code>처럼 바꿉니다. 복원키로 되돌릴 수 있습니다.</li>
+    <li><b>일반 말로</b> — "가족 가게"처럼 바꿉니다. 바꿀 말은 칸에서 고칠 수 있고, 되돌리지는 않습니다.</li>
+    <li><b>그대로 두기</b> — 개인정보가 아니면 고릅니다 (예: 잘못 잡힌 낱말).</li>
+  </ul>
+  <p>표에서 표시되지 않은 개인정보를 보면, 그 글을 마우스로 끌어 고릅니다. 아래에 띠가 나오면 종류를 고르고 [항목으로 더하기]를 누릅니다. 같은 글은 표 전체에서 함께 바뀝니다.</p>
+
+  <h3>이어진 이름표: <code>[학생_K3Q]</code>와 <code>[이름_K3Q]</code></h3>
+  <div class="side">
+    <figure class="part"><img src="img/items-linked.png" alt="같은 사람의 이름표" style="width:280px"><figcaption>그림 4-3. 같은 사람은 뒤 글자가 같습니다</figcaption></figure>
+    <div>
+      <p>학생 글에는 "나래랑 같이", "가람이가 길을 찾았다"처럼 <b>성을 빼고 부른 이름</b>이 자주 나옵니다. 이 도구는 '이름' 열과 명단의 세 글자 이름에서 성을 뺀 이름도 찾아 바꿉니다.</p>
+      <ul>
+        <li>성까지 붙은 이름 → <code>[학생_K3Q]</code></li>
+        <li>성 없이 부른 이름 → <code>[이름_K3Q]</code></li>
+      </ul>
+      <p><b>뒤 세 글자가 같으면 같은 사람</b>입니다(빨간 테두리). AI에 보내는 부탁 문장에도 이 내용이 들어 있어서, AI가 두 이름표를 같은 학생으로 알아봅니다. 되돌리면 각각 성까지 붙은 이름과 부른 이름으로 돌아옵니다.</p>
+    </div>
+  </div>
+  <div class="note"><b>이름이 같은 학생이 둘이면</b>성 없이 부른 이름이 누구인지 알 수 없으므로 이름표를 따로 붙입니다. 이때는 AI 답을 읽을 때 선생님이 확인해 주세요.</div>
+</section>
+
+<section class="page" id="c5">
+  <h2><span class="n">5</span>바꾸고 마지막 검문하기</h2>
+  <p>모든 항목을 확인하면 아래 단추가 [바꾸고 마지막 검문하기]로 바뀝니다. 누르면 이름표로 바꾸고, 바뀐 파일 전체(파일 이름 포함)를 <b>한 번 더</b> 훑어 남은 개인정보가 없는지 검사합니다.</p>
+  <figure class="shot"><img src="img/doc-masked.png" alt="바뀐 뒤 보기"><figcaption>그림 5-1. 검문을 통과한 뒤의 "바뀐 뒤" 보기</figcaption></figure>
+  <ul class="legend">
+    <li><span class="dot">1</span><span>[바뀐 뒤]: AI에 넘어갈 내용 그대로입니다</span></li>
+    <li><span class="dot">2</span><span>마지막 검문 결과</span></li>
+    <li><span class="dot">3</span><span>바뀐 뒤 표를 끝까지 읽고 표시합니다</span></li>
+    <li><span class="dot">4</span><span>표시해야 [마스킹본 내려받기]가 켜집니다</span></li>
+  </ul>
+  <div class="warn"><b>끝까지 읽어 주세요</b>색이 칠해진 곳은 바뀐 곳입니다. <b>색이 없는 곳</b>에 이름·별명·학교 이름·연락처·가정사가 남지 않았는지 직접 읽어야 합니다. 특히 일기·소감처럼 긴 글 칸을 옆으로 넘겨 끝까지 보세요.</div>
+  <p>내려받은 마스킹본은 <code>궁궐응답_마스킹.csv</code>처럼 이름 끝에 <b>_마스킹</b>이 붙습니다. UTF-8(BOM) 형식이라 엑셀에서 두 번 눌러 열어도 한글이 깨지지 않습니다.</p>
+</section>
+
+<section class="page" id="c5b">
+  <h3 style="margin-top:0">검문에 막혔을 때</h3>
+  <p>바꾸기로 한 값이 남아 있거나, 검수 때 없던 이름·번호가 보이면 내려받기를 막습니다. 문제는 항목 목록 맨 위에 나옵니다. 아래 그림은 <b>파일 이름</b>에 담임 이름이 들어 있어서 막힌 경우입니다.</p>
+  <figure class="shot"><img src="img/gate-blocked.png" alt="검문에 막힌 모습"><figcaption>그림 5-2. 파일 이름 속 담임 이름을 검문이 찾은 모습</figcaption></figure>
+  <ul class="legend">
+    <li><span class="dot">1</span><span>남아 있는 값과 나온 곳(파일 이름)</span></li>
+    <li><span class="dot">2</span><span>[이것도 바꾸기]: 항목으로 더하고 다시 바꿉니다</span></li>
+    <li><span class="dot">3</span><span>잘못 잡힌 것이면 [개인정보가 아니면 그대로 두기]</span></li>
+    <li><span class="dot">4</span><span>정리할 때까지 내려받기 단추가 꺼져 있습니다</span></li>
+  </ul>
+  <div class="tip"><b>파일 이름도 AI에 보입니다</b>AI에 파일을 올리면 파일 이름도 함께 넘어갑니다. 파일 이름에 반·이름을 적어 두었다면 검문이 함께 바꿉니다. 처음부터 파일 이름에 이름을 넣지 않는 것이 가장 좋습니다.</div>
+</section>
+
+<section class="page" id="c6">
+  <h2><span class="n">6</span>복원키 만들기</h2>
+  <p>마스킹본을 내려받고 [← 작업대]로 돌아오면 아래에 <b>이번 작업의 복원키</b> 카드가 있습니다. 비밀번호를 두 번 적고 [잠그고 내려받기]를 누릅니다.</p>
+  <figure class="part"><img src="img/key-make.png" alt="복원키 만들기"><figcaption>그림 6-1. 비밀번호를 적고 복원키를 잠그는 모습</figcaption></figure>
+  <figure class="part"><img src="img/key-saved.png" alt="복원키를 만든 뒤"><figcaption>그림 6-2. 복원키를 만든 뒤</figcaption></figure>
+  <ul class="legend">
+    <li><span class="dot">1</span><span>복원키 파일을 다시 내려받기</span></li>
+    <li><span class="dot">2</span><span>AI에 함께 붙여 넣을 부탁 문장</span></li>
+    <li><span class="dot">3</span><span>[부탁 문장 복사]</span></li>
+  </ul>
+  <div class="warn"><b>복원키는 AI에 주지 마세요</b>복원키 파일(<code>작업_날짜.복원키.json</code>)은 이름표와 실제 이름을 잇는 열쇠입니다. AI·메신저·공유 폴더에 올리지 말고 마스킹본과 다른 폴더에 두세요. 비밀번호는 어디에도 저장하지 않으므로, 잊으면 되돌릴 수 없습니다.</div>
+</section>
+
+<section class="page" id="c7">
+  <h2><span class="n">7</span>AI에 보내기</h2>
+  <ol class="steps">
+    <li><b>마스킹본만 올립니다</b><code>궁궐응답_마스킹.csv</code>를 AI 채팅에 첨부합니다. 원본·명단·복원키는 올리지 않습니다.</li>
+    <li><b>부탁 문장을 붙여 넣습니다</b>[부탁 문장 복사]로 복사한 문장을 먼저 붙여 넣고, 이어서 하고 싶은 부탁을 적습니다.</li>
+    <li><b>학습 설정을 끕니다</b>AI 서비스의 '대화 내용으로 학습' 같은 설정은 꺼 두면 더 안전합니다.</li>
+    <li><b>답을 받습니다</b>AI가 csv 파일로 주면 그 파일을 내려받고, 채팅 글로 답하면 그 글을 통째로 복사해 둡니다.</li>
+  </ol>
+  <p>앱이 주는 부탁 문장(csv일 때)은 다음과 같습니다.</p>
+  <div class="quote">첨부한 csv 파일에서 [학생_K3Q]처럼 대괄호로 된 이름표는 개인정보를 가린 표시예요. 뒤 글자가 같은 이름표([학생_K3Q]와 [이름_K3Q])는 같은 사람이에요(이름표는 성까지 붙은 이름, 이름은 성 없이 부른 이름). 이름표는 바꾸거나 풀이하지 말고 글자 그대로 써 주세요. 결과는 같은 열 순서의 csv 파일로 돌려주세요. 파일로 만들 수 없으면 표는 | 칸 | 모양의 표로 답해 주세요.</div>
+  <p>그 뒤에 이어 적을 부탁의 예:</p>
+  <div class="quote">학생마다 '역할·미션 일기·오늘의 소감'에서 드러난 행동과 생각을 생기부 근거로 두세 줄씩 정리해 주세요. 표는 | 이름표 | 근거 | 두 칸으로 써 주세요. 글에 없는 내용은 지어내지 마세요.</div>
+  <div class="tip"><b>왜 부탁 문장이 필요한가요</b>AI가 이름표를 "가려진 학생"처럼 풀어 쓰거나 대괄호·글자를 바꾸면 되돌릴 때 이름이 돌아오지 않습니다. 이름표를 글자 그대로 써 달라고 부탁하면 이런 일이 줄어듭니다.</div>
+  <div class="warn"><b>AI 답은 그대로 쓰지 않습니다</b>되돌린 답은 근거 정리일 뿐입니다. 학생마다 사실을 확인하고 선생님 문장으로 다시 씁니다.</div>
+</section>
+
+<section class="page" id="c8">
+  <h2><span class="n">8</span>AI 답 되돌리기</h2>
+  <p>작업대 오른쪽 <b>지난 작업</b> 카드의 [되돌리기]를 누릅니다. 다른 컴퓨터라면 복원키 파일을 "복원키 파일 열기" 칸에 끌어다 놓습니다.</p>
+  <figure class="shot"><img src="img/restore.png" alt="되돌리기 화면"><figcaption>그림 8-1. 되돌리기: 복원키 → AI 답 → 되돌린 파일</figcaption></figure>
+  <ul class="legend">
+    <li><span class="dot">1</span><span>복원키: 비밀번호를 넣고 [열기]</span></li>
+    <li><span class="dot">2</span><span>AI 답: 파일(csv·md·txt)을 넣거나 채팅 답을 붙여 넣고 [되돌리기]</span></li>
+    <li><span class="dot">3</span><span>되돌린 파일: [내려받기](csv) 또는 [글로 받기]</span></li>
+  </ul>
+  <table>
+    <tr><th>AI가 준 것</th><th>되돌린 파일</th></tr>
+    <tr><td>csv 파일</td><td>같은 csv, 이름표 자리에 실제 이름</td></tr>
+    <tr><td>채팅 글</td><td>처음 문서와 같은 csv로 만듭니다. 글 속 <code>| 칸 |</code> 표는 칸으로 나눕니다. [글로 받기]를 누르면 글 그대로 받습니다</td></tr>
+  </table>
+  <div class="warn"><b>되돌린 파일은 AI에 다시 올리지 마세요</b>실제 이름이 들어 있습니다. 일반 말로 바꾼 부분(예: "가족 가게")은 되돌리지 않습니다.</div>
+</section>
+
+<section class="page" id="cA">
+  <h2><span class="n">A</span>찾지 못하는 것과 꼭 지킬 것</h2>
+  <p>이 도구는 AI 없이 규칙으로 찾습니다. 아래는 아직 찾지 못하니, 검수와 "바뀐 뒤 끝까지 읽기"에서 선생님이 눈으로 확인하고 글을 끌어 골라 더해 주세요.</p>
+  <table>
+    <tr><th>못 찾는 것</th><th>예</th><th>이렇게 하세요</th></tr>
+    <tr><td>학교 이름 줄임말</td><td>"○○고", "△△중 다닐 때"</td><td>골라서 <b>장소·학교 이름</b>으로 더하기</td></tr>
+    <tr><td>두 글자 이름의 이름만 부르기</td><td>"이솔" 학생을 "솔이가"라고 부름</td><td>골라서 <b>학생 이름</b>으로 더하기</td></tr>
+    <tr><td>별명</td><td>"가람쓰", "우리 반장"</td><td>누구인지 알 수 있으면 더하기</td></tr>
+    <tr><td>'이름' 열·명단에 없는 사람</td><td>다른 반 친구, 가족 이름</td><td>학년 명단을 넣거나 골라서 더하기</td></tr>
+  </table>
+  <h3>꼭 지킬 것</h3>
+  <ul>
+    <li>AI에는 <b>마스킹본과 부탁 문장만</b> 올립니다. 원본, 명렬표, 복원키, 되돌린 파일은 올리지 않습니다.</li>
+    <li>검수와 <b>바뀐 뒤 끝까지 읽기</b>를 건너뛰지 않습니다.</li>
+    <li>복원키 비밀번호는 따로 기억해 둡니다. 잊으면 되돌릴 수 없습니다.</li>
+    <li>마스킹본도 "가명정보"입니다. 복원키가 있으면 누구인지 알 수 있으니 복원키를 잘 보관합니다.</li>
+  </ul>
+</section>
+
+<section class="page" id="cB">
+  <h2><span class="n">B</span>자주 묻는 질문</h2>
+  <details open><summary>엑셀 파일(xlsx)을 넣었더니 "읽지 못함"이 나와요.</summary><p>웹판은 csv만 받습니다. 엑셀에서 [다른 이름으로 저장 → CSV UTF-8]로 저장해 넣으세요. 한글·워드·PDF는 파일 하나짜리 프로그램을 씁니다.</p></details>
+  <details open><summary>CSV를 넣었더니 표의 한글이 깨져 보여요.</summary><p>보통은 한글(CP949) csv도 알아서 읽습니다. 그래도 깨지면 엑셀에서 열어 CSV UTF-8로 다시 저장해 넣으세요.</p></details>
+  <details open><summary>내려받은 마스킹본을 엑셀로 열면 한글이 깨지나요?</summary><p>깨지지 않습니다. 엑셀이 알아보는 UTF-8(BOM) 형식으로 저장합니다. 되돌린 파일도 같습니다.</p></details>
+  <details open><summary>명렬표를 넣었는데 이름을 못 찾았대요.</summary><p>'이름'이나 '성명'이라는 열 제목이 있어야 잘 찾습니다. 옛 엑셀(.xls)이면 xlsx로 다시 저장하세요. 그래도 안 되면 이름 열을 복사해 칸에 붙여 넣으면 됩니다.</p></details>
+  <details open><summary>[바꾸고 마지막 검문하기]가 안 눌려요.</summary><p>확인 안 한 항목이 남아 있습니다. 단추에 남은 개수가 나옵니다. 종류마다 [모두 확인]을 누르거나 하나씩 확인하세요.</p></details>
+  <details open><summary>AI 답을 되돌렸더니 이름이 안 돌아온 곳이 있어요.</summary><p>AI가 이름표를 바꿔 썼을 가능성이 큽니다(대괄호를 빼거나 글자를 바꿈). 대괄호만 빠진 이름표는 되돌립니다. 다음에는 부탁 문장을 꼭 함께 붙여 넣으세요.</p></details>
+  <details open><summary>복원키 비밀번호를 잊었어요.</summary><p>되돌릴 방법이 없습니다. 원본 CSV로 다시 마스킹해 AI에 다시 부탁해야 합니다.</p></details>
+  <details open><summary>창을 닫았더니 넣었던 CSV가 없어졌어요.</summary><p>원본을 저장하지 않는 페이지라 그렇습니다. 다시 넣어 주세요. 복원키를 만든 작업은 지난 작업에 남아 있습니다.</p></details>
+  <details open><summary>다른 컴퓨터에서 되돌리고 싶어요.</summary><p>복원키 파일을 그 컴퓨터로 옮겨 "복원키 파일 열기" 칸에 넣고 비밀번호를 입력하면 됩니다.</p></details>
+  <p class="foot">글꼴: 학교안심 바른돋움·학교안심 곧은제목 (한국교육학술정보원 학교 안심폰트, SIL Open Font License 1.1)<br>화면 사진의 이름·번호는 모두 가짜 자료입니다.</p>
+</section>
+
+</div>
+</body>
+</html>

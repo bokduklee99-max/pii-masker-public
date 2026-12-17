@@ -1,0 +1,7 @@
+node_modules
+dist
+tests
+manual
+docs
+.env*
+*.복원키.json

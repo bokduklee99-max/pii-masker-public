@@ -1,0 +1,32 @@
+{
+  "name": "pii-masker",
+  "version": "0.0.1",
+  "private": true,
+  "type": "module",
+  "description": "학생 개인정보를 AI에 넘기기 전에 내 컴퓨터에서 마스킹하는 도구",
+  "license": "UNLICENSED",
+  "dependencies": {
+    "fflate": "0.8.3",
+    "jszip": "3.10.1",
+    "pdfjs-dist": "6.5.438"
+  },
+  "devDependencies": {
+    "@kfonts/hakgyoansim-bareondotum": "0.1.0",
+    "@kfonts/hakgyoansim-godeunjemok": "0.1.0",
+    "@rhwp/core": "file:vendor/rhwp-core",
+    "esbuild": "0.28.2"
+  },
+  "scripts": {
+    "test": "node --test tests/*.test.mjs",
+    "build": "node scripts/build.mjs",
+    "test:browser": "npm run build && node tests/e2e-browser.mjs",
+    "manual": "npm run build && node scripts/manual.mjs",
+    "build:web": "node scripts/build.mjs --out dist/web/index.html",
+    "build:csv": "node scripts/build.mjs --web --out dist/csv/index.html",
+    "build:hook": "node scripts/build.mjs --hook",
+    "test:review": "npm run build:hook && node tests/e2e-review.mjs",
+    "test:folder": "npm run build:web && node tests/e2e-folder.mjs",
+    "test:web": "npm run build:csv && node tests/e2e-web.mjs",
+    "manual:web": "node scripts/manual-web.mjs"
+  }
+}

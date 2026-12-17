@@ -1,0 +1,327 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>개인정보 마스킹 프로그램 사용 설명서</title>
+<style>
+  /* 프로그램과 같은 글꼴·색: 학교 안심폰트(KERIS, SIL Open Font License 1.1), 교육저작권지원센터 남색, KRDS 회색 */
+  @font-face { font-family: "학교안심 바른돋움"; font-weight: 400; src: url(fonts/HakgyoansimBareondotumR.woff2) format("woff2"); }
+  @font-face { font-family: "학교안심 바른돋움"; font-weight: 700; src: url(fonts/HakgyoansimBareondotumB.woff2) format("woff2"); }
+  @font-face { font-family: "학교안심 곧은제목"; font-weight: 700; src: url(fonts/HakgyoansimGodeunjemokB.woff2) format("woff2"); }
+  :root {
+    --f-ui: "학교안심 바른돋움", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif; --f-head: "학교안심 곧은제목", var(--f-ui);
+    --bg: #f6f7fd; --paper: #fff; --ink: #1e2124; --ink-2: #58616a; --line: #e6e8ea; --line-2: #cdd1d5;
+    --accent: #163880; --accent-soft: #eef1fb; --warn: #8a5c00; --warn-bg: #fff3db; --bad: #bd2c0f;
+    --id-b: #d3ebfd; --id-l: #0b78cb; --qu-b: #fff3db; --qu-l: #c78500; --se-b: #fdefec; --se-l: #de3412;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 400 15px/1.75 var(--f-ui); word-break: keep-all; overflow-wrap: anywhere; }
+  .wrap { max-width: 900px; margin: 0 auto; padding: 24px 16px 80px; }
+  .page { background: var(--paper); border: 1px solid var(--line); border-radius: 12px; padding: 40px 48px; margin-bottom: 20px; }
+
+  .cover { padding: 72px 48px 56px; }
+  .cover .kicker { font: 700 13px/20px var(--f-ui); color: var(--accent); }
+  .cover h1 { font: 700 40px/1.25 var(--f-head); margin: 14px 0 10px; letter-spacing: -0.01em; }
+  .cover p.sub { font-size: 18px; color: var(--ink-2); margin: 0 0 36px; }
+  .cover dl { display: grid; grid-template-columns: 110px 1fr; gap: 6px 12px; margin: 0; font-size: 14px; border-top: 1px solid var(--line); padding-top: 18px; }
+  .cover dt { color: var(--ink-2); } .cover dd { margin: 0; }
+  .flow { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 34px; }
+  .flow div { border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; font-size: 14px; }
+  .flow b { display: block; font-family: var(--f-head); color: var(--accent); margin-bottom: 2px; }
+
+  .toc ol { list-style: none; margin: 0; padding: 0; columns: 2; column-gap: 36px; }
+  .toc li { break-inside: avoid; padding: 5px 0; border-bottom: 1px dotted var(--line-2); font-size: 14.5px; }
+  .toc li a { color: inherit; text-decoration: none; display: flex; gap: 8px; }
+  .toc li a span.n { color: var(--accent); font-weight: 700; min-width: 26px; }
+
+  h2 { font: 700 26px/1.3 var(--f-head); margin: 0 0 14px; padding-bottom: 10px; border-bottom: 2px solid var(--ink); }
+  h2 .n { color: var(--accent); margin-right: 8px; }
+  h3 { font: 700 18px/1.4 var(--f-head); margin: 28px 0 8px; }
+  p { margin: 8px 0; } ul, ol { margin: 8px 0; padding-left: 22px; } li { margin: 3px 0; }
+  b, strong { font-weight: 700; }
+
+  figure { margin: 16px 0; break-inside: avoid; }
+  figure.shot img { width: 100%; border: 1px solid var(--line-2); border-radius: 8px; display: block; }
+  figure.part img { max-width: 100%; border: 1px solid var(--line-2); border-radius: 8px; display: block; }
+  figcaption { font-size: 13px; color: var(--ink-2); margin-top: 6px; }
+
+  .steps { counter-reset: s; list-style: none; padding: 0; margin: 12px 0; }
+  .steps li { counter-increment: s; position: relative; padding: 10px 14px 10px 52px; border: 1px solid var(--line); border-radius: 10px; margin: 8px 0; break-inside: avoid; }
+  .steps li::before { content: counter(s); position: absolute; left: 14px; top: 11px; width: 26px; height: 26px; border-radius: 50%; background: var(--accent); color: #fff; font-weight: 700; text-align: center; line-height: 26px; font-size: 14px; }
+  .steps li b:first-child { display: block; }
+  .legend { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 24px; font-size: 14px; padding: 0; list-style: none; }
+  .legend li { display: flex; gap: 8px; margin: 2px 0; }
+  .legend .dot { flex: none; width: 22px; height: 22px; border-radius: 50%; background: #de3412; color: #fff; font-weight: 700; font-size: 12.5px; text-align: center; line-height: 22px; margin-top: 2px; }
+
+  .note, .warn, .tip { border-radius: 10px; padding: 11px 16px; margin: 14px 0; font-size: 14px; break-inside: avoid; }
+  .tip { background: var(--accent-soft); } .note { background: #f4f5f6; } .warn { background: var(--warn-bg); color: var(--warn); }
+  .note > b:first-child, .tip > b:first-child, .warn > b:first-child { margin-right: 6px; }
+  table { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 14px; break-inside: avoid; }
+  th, td { border: 1px solid var(--line-2); padding: 7px 10px; text-align: left; vertical-align: top; }
+  th { background: #f4f5f6; font-weight: 700; white-space: nowrap; }
+  code { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: .9em; background: #f4f5f6; border: 1px solid var(--line-2); border-radius: 5px; padding: 0 5px; }
+  .m { border-radius: 3px; padding: 0 2px; background: var(--b); text-decoration: underline; text-decoration-color: var(--c); text-decoration-thickness: 2px; text-underline-offset: 4px; text-decoration-skip-ink: none; }
+  .m.id { --b: var(--id-b); --c: var(--id-l); } .m.qu { --b: var(--qu-b); --c: var(--qu-l); text-decoration-style: dashed; } .m.se { --b: var(--se-b); --c: var(--se-l); text-decoration-style: double; text-decoration-thickness: 3px; }
+  details { border: 1px solid var(--line); border-radius: 10px; padding: 2px 14px; margin: 8px 0; break-inside: avoid; }
+  summary { cursor: pointer; font-weight: 700; padding: 8px 0; }
+  details p { margin: 2px 0 10px; }
+  .foot { text-align: center; color: var(--ink-2); font-size: 12.5px; margin-top: 24px; }
+
+  @media (max-width: 700px) { .page { padding: 24px 20px; } .flow, .legend { grid-template-columns: 1fr; } .toc ol { columns: 1; } }
+  @page { size: A4; margin: 15mm 14mm 16mm; }
+  @media print {
+    body { background: #fff; font-size: 10.5pt; }
+    .wrap { max-width: none; padding: 0; }
+    .page { border: 0; border-radius: 0; padding: 0; margin: 0; break-after: page; }
+    .cover { padding: 40mm 0 0; } .page:last-child { break-after: auto; }
+    h2 { font-size: 19pt; break-after: avoid; } h3 { break-after: avoid; }
+    details { border: 0; padding: 0; } details summary { padding: 6px 0 0; list-style: none; } details summary::-webkit-details-marker { display: none; }
+    .toc a { color: inherit; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<section class="page cover">
+  <div class="kicker">선생님용 사용 설명서</div>
+  <h1>개인정보 마스킹 프로그램</h1>
+  <p class="sub">AI에 학생 자료를 올리기 전에, 내 컴퓨터 안에서 개인정보를 이름표로 바꿉니다.</p>
+  <dl>
+    <dt>프로그램</dt><dd><code>개인정보-마스킹.html</code> 파일 하나 (크롬에서 열기, 설치 없음)</dd>
+    <dt>인터넷</dt><dd>쓰지 않습니다. 파일·명단은 이 컴퓨터 밖으로 나가지 않습니다</dd>
+    <dt>읽는 파일</dt><dd>한글(hwp·hwpx), 엑셀(xlsx·csv), 워드(docx), PDF, 글(md·txt)</dd>
+    <dt>설명서 날짜</dt><dd>2026년 11월 30일</dd>
+  </dl>
+  <div class="flow">
+    <div><b>① 바꾸기</b>문서를 넣고, 찾은 개인정보를 확인해 이름표로 바꿉니다.</div>
+    <div><b>② AI에 보내기</b>마스킹본만 AI에 올립니다. 복원키는 내 컴퓨터에 둡니다.</div>
+    <div><b>③ 되돌리기</b>AI가 돌려준 결과를 복원키로 실제 이름으로 되돌립니다.</div>
+  </div>
+</section>
+
+<section class="page toc">
+  <h2>차례</h2>
+  <ol>
+    <li><a href="#c1"><span class="n">1</span>처음 시작하기</a></li>
+    <li><a href="#c2"><span class="n">2</span>화면 구성과 진행 단계</a></li>
+    <li><a href="#c3"><span class="n">3</span>문서 넣기와 학생 명단</a></li>
+    <li><a href="#c4"><span class="n">4</span>검수하기</a></li>
+    <li><a href="#c5"><span class="n">5</span>바꾸고 마지막 검문하기</a></li>
+    <li><a href="#c6"><span class="n">6</span>복원키 만들기</a></li>
+    <li><a href="#c7"><span class="n">7</span>AI에 보내기</a></li>
+    <li><a href="#c8"><span class="n">8</span>AI 결과 되돌리기</a></li>
+    <li><a href="#c9"><span class="n">9</span>작업 기록과 백업</a></li>
+    <li><a href="#cA"><span class="n">A</span>꼭 지킬 것과 할 수 없는 것</a></li>
+    <li><a href="#cB"><span class="n">B</span>자주 묻는 질문</a></li>
+  </ol>
+</section>
+
+<section class="page" id="c1">
+  <h2><span class="n">1</span>처음 시작하기</h2>
+  <p>이 프로그램은 학생 이름·학번·연락처 같은 개인정보를 <code>[학생_K3Q]</code> 같은 <b>이름표</b>로 바꿔 줍니다. 바꾼 파일(마스킹본)만 AI에 올리고, AI가 돌려준 결과는 <b>복원키</b>로 실제 이름으로 되돌립니다.</p>
+  <table>
+    <tr><th>무엇</th><th>어디로 가나요</th></tr>
+    <tr><td>마스킹본 (이름표로 바꾼 파일)</td><td>선생님이 AI에 올립니다</td></tr>
+    <tr><td>원본 파일, 학생 명단</td><td>이 컴퓨터 밖으로 나가지 않습니다. 프로그램이 저장하지도 않습니다</td></tr>
+    <tr><td>복원키 (이름표 ↔ 실제 이름)</td><td>비밀번호로 잠가 이 컴퓨터에만 둡니다. <b>AI에 올리지 않습니다</b></td></tr>
+  </table>
+  <h3>여는 방법</h3>
+  <ol class="steps">
+    <li><b>파일을 받습니다</b><code>개인정보-마스킹.html</code> 파일 하나입니다. 설치할 것이 없습니다.</li>
+    <li><b>크롬으로 엽니다</b>파일을 두 번 누르거나, 크롬 창으로 끌어다 놓습니다. 엣지·웨일에서도 열리지만 크롬을 권합니다.</li>
+    <li><b>작업대가 나오면 준비 끝</b>인터넷이 끊겨 있어도 똑같이 동작합니다.</li>
+  </ol>
+  <div class="tip"><b>안심하세요</b>프로그램 안에 "인터넷 연결 금지" 설정이 들어 있어서, 프로그램이 밖으로 무엇을 보내는 것 자체가 불가능합니다. 개인정보를 찾을 때도 AI를 쓰지 않고 규칙(번호 모양, 명단, 단어 사전, 호칭)으로 찾습니다.</div>
+  <div class="warn"><b>꼭 확인하세요</b>규칙으로 찾기 때문에 놓치는 것이 있을 수 있습니다. 그래서 4~5장의 <b>검수</b>와 <b>끝까지 읽기</b>를 건너뛰면 안 됩니다.</div>
+</section>
+
+<section class="page" id="c2">
+  <h2><span class="n">2</span>화면 구성과 진행 단계</h2>
+  <p>화면은 <b>작업대 → 문서 화면 → 되돌리기</b> 세 곳입니다. 처음 열면 작업대가 나옵니다.</p>
+  <figure class="shot"><img src="img/home-empty.png" alt="작업대 첫 화면과 번호 설명"><figcaption>그림 2-1. 작업대 첫 화면 (번호는 아래 설명과 같습니다)</figcaption></figure>
+  <ul class="legend">
+    <li><span class="dot">1</span><span><b>진행 단계</b> — 지금 어디까지 왔는지 늘 보여 줍니다</span></li>
+    <li><span class="dot">2</span><span><b>이번 작업</b> — 마스킹할 문서를 넣는 곳</span></li>
+    <li><span class="dot">3</span><span><b>학생 명단</b> — 넣으면 이름을 더 정확히 찾습니다</span></li>
+    <li><span class="dot">4</span><span><b>지난 작업</b> — 복원키로 AI 결과를 되돌리는 곳</span></li>
+  </ul>
+  <h3>진행 단계 5개</h3>
+  <p>작업대에서는 작업 전체(예: "검수 2/3" = 문서 3개 중 2개 끝남), 문서 화면에서는 그 문서 하나(예: "검수 6/10" = 항목 10개 중 6개 확인)를 보여 줍니다.</p>
+  <table>
+    <tr><th>단계</th><th>하는 일</th><th>끝나는 때</th></tr>
+    <tr><td>1 문서 넣기</td><td>문서를 작업대에 넣습니다</td><td>문서가 하나라도 들어가면</td></tr>
+    <tr><td>2 검수</td><td>찾은 개인정보를 하나씩 확인합니다</td><td>모든 항목에 확인 표시를 하면</td></tr>
+    <tr><td>3 검문·확인</td><td>바꾼 뒤 마지막 검문을 하고, 바뀐 문서를 끝까지 읽습니다</td><td>검문 통과 + "끝까지 확인했어요" 표시</td></tr>
+    <tr><td>4 내려받기</td><td>마스킹본을 내려받습니다</td><td>내려받으면</td></tr>
+    <tr><td>5 복원키</td><td>이번 작업 전체의 복원키를 잠가 내려받습니다</td><td>복원키를 만들면</td></tr>
+  </table>
+</section>
+
+<section class="page" id="c3">
+  <h2><span class="n">3</span>문서 넣기와 학생 명단</h2>
+  <h3>학생 명단 넣기 (넣지 않아도 됩니다)</h3>
+  <p>학생 명단 카드의 [넣기]를 누르고 한 줄에 한 명씩 이름을 적은 뒤 [적용]을 누릅니다. 명단이 있으면 띄어쓰기가 사라진 PDF에서도 이름을 놓치지 않습니다.</p>
+  <figure class="part"><img src="img/roster-edit.png" alt="학생 명단 고치기" style="width:360px"><figcaption>그림 3-1. 학생 명단 넣기</figcaption></figure>
+  <div class="tip"><b>명단은 저장되지 않아요</b>이 화면 안에서만 쓰고, 창을 닫으면 사라집니다. 명단을 고치면 이미 넣은 문서를 다시 찾되, 선생님이 이미 정한 처리는 그대로 둡니다.</div>
+  <h3>문서 넣기</h3>
+  <p>"이번 작업" 칸에 파일을 끌어다 놓거나 눌러서 고릅니다. <b>여러 개를 한꺼번에</b> 넣을 수 있고, 함께 넣은 문서는 한 작업으로 묶여 <b>같은 학생은 모든 문서에서 같은 이름표</b>가 됩니다.</p>
+  <figure class="shot"><img src="img/home-docs.png" alt="문서 4개를 넣은 작업대"><figcaption>그림 3-2. 문서 4개를 넣은 작업대</figcaption></figure>
+  <ul class="legend">
+    <li><span class="dot">1</span><span>진행 단계: 작업 전체 기준 (예: 검수 0/4)</span></li>
+    <li><span class="dot">2</span><span>문서 카드: 파일 이름, 형식, 찾은 항목 수, 확인한 수</span></li>
+    <li><span class="dot">3</span><span>상태: 검수 중 · 검문 전 · 검문 막힘 · 검문 통과 · 내려받음</span></li>
+    <li><span class="dot">4</span><span>[열기]로 문서 화면에 들어갑니다. [빼기]는 작업에서 뺍니다</span></li>
+  </ul>
+  <table>
+    <tr><th>넣은 파일</th><th>나오는 마스킹본</th></tr>
+    <tr><td>한글 hwp · hwpx</td><td>서식이 그대로인 hwpx (미리보기 그림은 흰 그림, 작성자 정보는 지움)</td></tr>
+    <tr><td>엑셀 xlsx</td><td>서식이 그대로인 xlsx (숨긴 시트·행도 검사, 메모·작성자 정보는 지움)</td></tr>
+    <tr><td>csv · md · txt</td><td>같은 형식</td></tr>
+    <tr><td>워드 docx · PDF</td><td>글(md) 파일. 이름에 (워드)·(PDF)가 붙습니다</td></tr>
+  </table>
+</section>
+
+<section class="page" id="c4">
+  <h2><span class="n">4</span>검수하기</h2>
+  <p>문서 카드의 [열기]를 누르면 문서 화면이 나옵니다. 왼쪽은 문서, 오른쪽은 찾은 <b>개인정보 항목</b> 목록입니다. 항목마다 확인 표시를 해야 다음 단계로 갈 수 있습니다.</p>
+  <figure class="shot"><img src="img/doc-review.png" alt="문서 화면 검수"><figcaption>그림 4-1. 문서 화면에서 검수하는 모습</figcaption></figure>
+  <ul class="legend">
+    <li><span class="dot">1</span><span>진행 단계: 이 문서 기준 (검수 1/10)</span></li>
+    <li><span class="dot">2</span><span>[원래 | 바뀐 뒤] 보기 바꾸기</span></li>
+    <li><span class="dot">3</span><span>문서에서 찾은 곳 (색과 밑줄로 표시)</span></li>
+    <li><span class="dot">4</span><span>항목 카드: 확인 표시, 값, 종류·나온 곳 수·바뀔 말</span></li>
+    <li><span class="dot">5</span><span>처리 방법 고르기</span></li>
+    <li><span class="dot">6</span><span>[모두 확인]: 그 종류를 한 번에 확인</span></li>
+    <li><span class="dot">7</span><span>확인한 수와 문서 읽음 막대</span></li>
+    <li><span class="dot">8</span><span>다음 단추: 지금 할 일 하나만 나옵니다</span></li>
+  </ul>
+  <h3>세 가지 표시</h3>
+  <table>
+    <tr><th>표시</th><th>종류</th><th>예</th><th>기본 처리</th></tr>
+    <tr><td><span class="m id">파랑 실선</span></td><td>식별자: 그 자체로 누구인지 알 수 있는 정보</td><td>이름, 학번, 반·번호, 전화, 이메일</td><td>이름표로</td></tr>
+    <tr><td><span class="m qu">노랑 점선</span></td><td>준식별자: 다른 정보와 합치면 알 수 있는 정보</td><td>동네·학교 이름, 가족 이야기</td><td>일반 말로 (예: 행복시장 → 동네 시장)</td></tr>
+    <tr><td><span class="m se">빨강 두 줄</span></td><td>민감정보: 건강·치료·가정사가 담긴 문장</td><td>"지난달 병원에 입원해…"</td><td>문장째 이름표로</td></tr>
+  </table>
+  <h3>처리 방법 고르기</h3>
+  <ul>
+    <li><b>이름표로</b> — <code>[학생_K3Q]</code>처럼 바꿉니다. 복원키로 되돌릴 수 있습니다.</li>
+    <li><b>일반 말로</b> — "가족 가게", "동네 시장"처럼 바꿉니다. 바꿀 말은 칸에서 고칠 수 있습니다. 되돌리지는 않습니다.</li>
+    <li><b>그대로 두기</b> — 개인정보가 아니면 고릅니다 (예: 잘못 잡힌 낱말).</li>
+  </ul>
+  <div class="tip"><b>자리 찾기</b>항목 값을 누르면 문서의 그 자리로 갑니다. 여러 곳이면 누를 때마다 다음 자리로 갑니다. 반대로 문서의 표시를 누르면 목록의 그 항목이 깜빡입니다.</div>
+  <h3>빠진 곳 직접 더하기</h3>
+  <p>문서에서 표시되지 않은 개인정보를 보면, 그 글을 마우스로 끌어 고릅니다. 아래에 띠가 나오면 종류를 고르고 [항목으로 더하기]를 누릅니다. 문서 안의 같은 글은 모두 함께 바뀝니다.</p>
+  <figure class="part"><img src="img/addbar.png" alt="글을 골라 항목으로 더하기"><figcaption>그림 4-2. "우리동네"를 골라 항목으로 더하는 모습</figcaption></figure>
+  <div class="note"><b>모두 확인을 눌렀다가 마음이 바뀌면</b>아래에 잠깐 뜨는 [되돌리기]를 누르면 확인 표시가 원래대로 돌아갑니다.</div>
+</section>
+
+<section class="page" id="c5">
+  <h2><span class="n">5</span>바꾸고 마지막 검문하기</h2>
+  <p>모든 항목을 확인하면 아래 단추가 [바꾸고 마지막 검문하기]로 바뀝니다. 누르면 이름표로 바꾸고, 파일 안을 <b>한 번 더</b> 훑습니다. 머리말·꼬리말·메모·숨긴 시트·문서 정보처럼 화면에 안 보이는 곳까지 검사합니다.</p>
+  <figure class="shot"><img src="img/doc-masked.png" alt="바뀐 뒤 문서"><figcaption>그림 5-1. 검문을 통과한 뒤의 "바뀐 뒤" 보기</figcaption></figure>
+  <ul class="legend">
+    <li><span class="dot">1</span><span>[바뀐 뒤]: AI에 넘어갈 내용 그대로입니다</span></li>
+    <li><span class="dot">2</span><span>마지막 검문 결과</span></li>
+    <li><span class="dot">3</span><span>바뀐 뒤 문서를 끝까지 읽고 표시합니다</span></li>
+    <li><span class="dot">4</span><span>표시해야 [마스킹본 내려받기]가 켜집니다</span></li>
+  </ul>
+  <div class="warn"><b>끝까지 읽어 주세요</b>색이 칠해진 곳은 바뀐 곳입니다. <b>색이 없는 곳</b>에 이름·연락처·가정사가 남아 있지 않은지 직접 읽어야 합니다. 아래 읽음 막대가 얼마나 넘겨 봤는지 보여 주고, [안 본 곳으로]를 누르면 아직 안 본 곳으로 갑니다.</div>
+  <h3>검문에 막혔을 때</h3>
+  <p>바꾸기로 한 값이 남아 있거나, 검수 때 없던 번호·이름이 보이면 내려받기를 막습니다. 문제는 목록 맨 위에 같은 모양의 카드로 나옵니다.</p>
+  <figure class="part"><img src="img/gate-blocked.png" alt="검문에 막힌 모습" style="width:430px"><figcaption>그림 5-2. 문서 정보 안에 숨어 있던 전화번호를 검문이 찾은 모습</figcaption></figure>
+  <ul>
+    <li><b>[이것도 바꾸기]</b> — 그 값을 항목으로 더하고 다시 바꿉니다.</li>
+    <li><b>개인정보가 아니면 그대로 두기</b> — 잘못 잡힌 것이면 누릅니다.</li>
+  </ul>
+</section>
+
+<section class="page" id="c6">
+  <h2><span class="n">6</span>복원키 만들기</h2>
+  <p>작업의 문서가 모두 검문을 통과하면 작업대 아래의 <b>이번 작업의 복원키</b> 카드에서 비밀번호를 두 번 적고 [잠그고 내려받기]를 누릅니다. 작업 하나에 복원키 하나입니다.</p>
+  <figure class="part"><img src="img/key-make.png" alt="복원키 만들기"><figcaption>그림 6-1. 비밀번호를 적고 복원키를 잠그는 모습</figcaption></figure>
+  <figure class="part"><img src="img/key-saved.png" alt="복원키를 만든 뒤"><figcaption>그림 6-2. 복원키를 만든 뒤: 다시 내려받기와 AI에 보낼 부탁 문장</figcaption></figure>
+  <div class="warn"><b>비밀번호를 잊으면 되돌릴 수 없습니다</b>비밀번호는 어디에도 저장하지 않습니다. 복원키 파일(<code>작업_날짜.복원키.json</code>)은 AI에 올리지 말고, 마스킹본과 다른 폴더에 두세요.</div>
+</section>
+
+<section class="page" id="c7">
+  <h2><span class="n">7</span>AI에 보내기</h2>
+  <ol class="steps">
+    <li><b>마스킹본만 올립니다</b>내려받은 <code>…_마스킹.xlsx</code> 같은 파일입니다. 원본과 복원키는 올리지 않습니다.</li>
+    <li><b>부탁 문장을 함께 붙여 넣습니다</b>복원키 카드 아래 [부탁 문장 복사]를 누르면 "대괄호 이름표는 바꾸거나 풀이하지 말고 그대로 써 주세요, 결과는 같은 형식의 파일로 돌려주세요"라는 문장이 복사됩니다.</li>
+    <li><b>AI 서비스의 학습 설정을 끕니다</b>'내 대화로 학습' 같은 설정을 꺼 두면 더 안전합니다.</li>
+    <li><b>결과를 받습니다</b>파일로 받으면 원본 서식 그대로 되돌릴 수 있습니다. 채팅 글로 받아도 됩니다.</li>
+  </ol>
+  <div class="tip"><b>왜 부탁 문장이 필요한가요</b>AI가 이름표를 "마스킹된 태그"라고 풀이하거나 고쳐 쓰면, 되돌린 뒤 문장이 어색해지거나 이름이 돌아오지 않습니다. 이름표를 글자 그대로 써 달라고 부탁하면 이런 일이 줄어듭니다.</div>
+</section>
+
+<section class="page" id="c8">
+  <h2><span class="n">8</span>AI 결과 되돌리기</h2>
+  <p>작업대 오른쪽 <b>지난 작업</b> 카드의 [되돌리기]를 누릅니다. 다른 컴퓨터라면 복원키 파일을 끌어다 놓아 엽니다.</p>
+  <figure class="shot"><img src="img/restore.png" alt="되돌리기 화면"><figcaption>그림 8-1. 되돌리기: 복원키 → AI 결과 → 되돌린 파일</figcaption></figure>
+  <ul class="legend">
+    <li><span class="dot">1</span><span>복원키: 비밀번호를 넣고 [열기]</span></li>
+    <li><span class="dot">2</span><span>AI 결과: 파일을 넣거나 채팅 답을 붙여 넣기</span></li>
+    <li><span class="dot">3</span><span>붙여 넣은 답이 어느 문서의 결과인지 고르기</span></li>
+    <li><span class="dot">4</span><span>되돌린 파일: [내려받기] 또는 [글로 받기]</span></li>
+  </ul>
+  <table>
+    <tr><th>AI가 준 것</th><th>되돌린 파일</th></tr>
+    <tr><td>파일 (xlsx·hwpx·csv·md 등)</td><td>받은 파일과 같은 형식, 서식 그대로</td></tr>
+    <tr><td>채팅 글</td><td>고른 문서의 형식(엑셀·한글·csv)으로 만듭니다. 글 속 표는 칸으로 나눕니다. [글로 받기]도 있습니다</td></tr>
+  </table>
+  <div class="warn"><b>되돌린 파일은 AI에 다시 올리지 마세요</b>실제 이름이 들어 있습니다. 일반 말로 바꾼 부분(예: "가족 가게")은 되돌리지 않습니다.</div>
+</section>
+
+<section class="page" id="c9">
+  <h2><span class="n">9</span>작업 기록과 백업</h2>
+  <p>복원키를 만들면 그 작업이 <b>지난 작업</b>에 남습니다. 이 컴퓨터의 크롬 안에만 남고, 서버로 보내지 않습니다.</p>
+  <figure class="part"><img src="img/history.png" alt="지난 작업과 백업" style="width:300px"><figcaption>그림 9-1. 지난 작업 카드와 백업 단추</figcaption></figure>
+  <table>
+    <tr><th>남기는 것</th><th>남기지 않는 것</th></tr>
+    <tr><td>작업 날짜, 마스킹본 이름, 항목·이름표 개수, <b>비밀번호로 잠긴</b> 복원키</td><td>원본 파일, 학생 명단, 실제 이름(잠기지 않은 상태로는 어디에도 두지 않음)</td></tr>
+  </table>
+  <ul>
+    <li><b>작업 기록 백업 파일로 저장</b> — 지난 작업 전체를 파일 하나로 저장합니다. 컴퓨터를 바꾸거나 크롬 기록을 지우기 전에 저장하세요.</li>
+    <li><b>백업 불러오기</b> — 저장한 백업 파일을 다른 컴퓨터에서 불러옵니다.</li>
+    <li><b>지우기</b> — 지난 작업 카드에서 두 번 누르면 그 기록을 지웁니다.</li>
+  </ul>
+  <div class="note"><b>창을 닫으면</b>검수하던 문서는 사라집니다(원본을 저장하지 않기 때문입니다). 다시 열면 문서를 다시 넣어야 합니다. 복원키를 만든 작업은 지난 작업에 남아 있습니다.</div>
+</section>
+
+<section class="page" id="cA">
+  <h2><span class="n">A</span>꼭 지킬 것과 할 수 없는 것</h2>
+  <h3>꼭 지킬 것</h3>
+  <ul>
+    <li>AI에는 <b>마스킹본만</b> 올립니다. 원본, 학생 명단, 복원키, 되돌린 파일, 백업 파일은 올리지 않습니다.</li>
+    <li>검수와 <b>바뀐 뒤 끝까지 읽기</b>를 건너뛰지 않습니다.</li>
+    <li>복원키 비밀번호는 따로 기억해 둡니다. 잊으면 되돌릴 수 없습니다.</li>
+    <li>마스킹본도 "가명정보"입니다. 복원키가 있으면 누구인지 알 수 있으니 복원키를 잘 보관합니다.</li>
+  </ul>
+  <h3>할 수 없는 것</h3>
+  <ul>
+    <li>그림 속 글자(스캔한 문서, 사진)는 찾지 못합니다.</li>
+    <li>띄어쓰기가 사라진 PDF는 명단 없이 이름을 놓치기 쉽습니다. 명단을 넣으세요.</li>
+    <li>일반 말로 바꾼 뒤 조사가 어색할 수 있습니다("가족 가게을"). 바꿀 말을 검수에서 고칠 수 있습니다.</li>
+    <li>한글 파일의 메모·변경 추적은 지우지 않고 그 안의 글자만 바꿉니다. 검문은 그 부분까지 검사합니다.</li>
+    <li>엑셀에서 바꾼 칸에 수식이 있었다면 수식은 빠지고 값만 남습니다.</li>
+  </ul>
+</section>
+
+<section class="page" id="cB">
+  <h2><span class="n">B</span>자주 묻는 질문</h2>
+  <details open><summary>인터넷이 정말 필요 없나요?</summary><p>필요 없습니다. 와이파이를 끄고 열어도 똑같이 동작합니다. 프로그램 안에 인터넷 연결을 막는 설정이 들어 있습니다.</p></details>
+  <details open><summary>같은 학생이 다른 이름표로 나와요.</summary><p>따로 넣은 작업이라서 그렇습니다. 같은 학생을 같은 이름표로 맞추려면 문서들을 한꺼번에(한 작업으로) 넣으세요.</p></details>
+  <details open><summary>개인정보가 아닌데 잡혔어요.</summary><p>그 항목의 처리 방법을 [그대로 두기]로 고르면 됩니다. 검문에서 잡힌 것이면 "개인정보가 아니면 그대로 두기"를 누릅니다.</p></details>
+  <details open><summary>AI 답을 되돌렸더니 이름이 안 돌아온 곳이 있어요.</summary><p>AI가 이름표를 바꿔 썼을 가능성이 큽니다(예: 대괄호를 빼거나 글자를 바꿈). 대괄호만 빠진 이름표는 되돌립니다. 다음에는 [부탁 문장 복사]의 문장을 함께 붙여 넣으세요.</p></details>
+  <details open><summary>복원키 비밀번호를 잊었어요.</summary><p>되돌릴 방법이 없습니다. 비밀번호는 어디에도 저장하지 않기 때문입니다. 원본으로 다시 마스킹해야 합니다.</p></details>
+  <details open><summary>창을 닫았더니 검수하던 문서가 없어졌어요.</summary><p>원본을 저장하지 않는 프로그램이라 그렇습니다. 문서를 다시 넣어 주세요. 복원키를 만든 작업은 지난 작업에 남아 있습니다.</p></details>
+  <details open><summary>다른 컴퓨터에서 되돌리고 싶어요.</summary><p>복원키 파일을 그 컴퓨터로 옮겨 "복원키 파일 열기" 칸에 넣으면 됩니다. 지난 작업 목록째 옮기려면 백업 파일을 저장해 [백업 불러오기]로 엽니다.</p></details>
+  <p class="foot">글꼴: 학교안심 바른돋움·학교안심 곧은제목 (한국교육학술정보원 학교 안심폰트, SIL Open Font License 1.1)<br>화면 사진의 이름·번호는 모두 가짜 자료입니다.</p>
+</section>
+
+</div>
+</body>
+</html>
